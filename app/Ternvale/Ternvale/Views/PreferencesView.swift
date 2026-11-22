@@ -12,31 +12,35 @@ struct PreferencesView: View {
 
     var body: some View {
         Form {
-            Section("Updates") {
-                Picker("Channel", selection: $channel) {
-                    Text("Stable").tag("stable")
-                    Text("Beta").tag("beta")
+            Section("prefs.updates") {
+                Picker("prefs.channel", selection: $channel) {
+                    Text("prefs.stable").tag("stable")
+                    Text("prefs.beta").tag("beta")
                 }
-                Toggle("Download and install updates automatically", isOn: $autoInstall)
-                Text("Off by default. Sparkle still verifies EdDSA signatures and macOS still requires a notarized Developer ID zip. Automatic install only runs when this is on.")
+                .ternvaleA11y(label: "prefs.channel")
+                Toggle("prefs.autoInstall", isOn: $autoInstall)
+                    .ternvaleA11y(label: "prefs.autoInstall", hint: "prefs.autoInstall.help")
+                Text("prefs.autoInstall.help")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button("Check for Updates…", action: onCheckUpdates)
+                Button("app.checkUpdates", action: onCheckUpdates)
+                    .ternvaleA11y(label: "app.checkUpdates")
             }
-            Section("Crash reports") {
-                Toggle("Allow sending crash reports", isOn: $crashOptIn)
-                Text("Off by default. No telemetry. If a VM or the app crashes, Ternvale shows a preview of every file and field before anything is sent.")
+            Section("prefs.crash") {
+                Toggle("prefs.crash.toggle", isOn: $crashOptIn)
+                    .ternvaleA11y(label: "prefs.crash.toggle", hint: "prefs.crash.help")
+                Text("prefs.crash.help")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section("Privacy") {
-                Text("See docs/PRIVACY.md in the Ternvale source tree for what is and is not collected.")
+            Section("prefs.privacy") {
+                Text("prefs.privacy.help")
                     .font(.caption)
             }
         }
         .formStyle(.grouped)
         .padding()
-        .frame(minWidth: 420, minHeight: 280)
+        .frame(minWidth: 480, minHeight: 360)
         .onChange(of: autoInstall) { _, _ in
             SparkleUpdater.syncDefaults()
             onConsentChanged()

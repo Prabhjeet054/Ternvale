@@ -17,6 +17,7 @@ mod firmware_tables;
 mod gpu;
 mod input;
 mod iso;
+mod migrate;
 mod nic;
 mod policy;
 mod power;
@@ -48,6 +49,7 @@ pub use firmware_tables::FirmwareTables;
 pub use gpu::{GpuColorSpace, GpuSection, GpuWindows};
 pub use input::{CmdMap, InputSection};
 pub use iso::{disc_format, BlockDevice, BlockRole, IsoSection, OPTICAL_SECTOR_BYTES};
+pub use migrate::{current as config_format_version, load_and_migrate};
 pub use nic::{ForwardProto, Nic, NicMode, PortForward};
 pub use policy::{parse_cidr, CidrPort, NicPolicy};
 pub use power::{OnQuit, PowerSection, DEFAULT_GRACEFUL_TIMEOUT_SECS, MAX_GRACEFUL_TIMEOUT_SECS};
@@ -64,7 +66,7 @@ pub use reliability::{
 pub use share::{is_guest_mount_point, Share, MAX_MOUNT_PATH, MAX_TAG_LEN};
 pub use tpm::{TpmBackendKind, TpmSection, TPM_STATE_SUFFIX};
 pub use usb::{UsbPassthroughEntry, UsbSection};
-pub use vm::{default_nvram_path, VmConfig};
+pub use vm::{default_nvram_path, VmConfig, FORMAT_VERSION};
 pub use vsock::{VsockSection, MAX_UDS_DIR};
 pub use x86::X86Emulation;
 

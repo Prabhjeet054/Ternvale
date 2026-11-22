@@ -58,6 +58,7 @@ pub mod license_gate;
 pub mod logfmt;
 pub mod logs;
 pub mod macos_clone;
+pub mod migrate_cmd;
 pub mod paths;
 pub mod peer;
 pub mod power;
@@ -95,6 +96,7 @@ pub mod tvm;
 pub mod tvm_io;
 pub mod unattend_iso;
 pub mod unattend_xml;
+pub mod uninstall_cmd;
 pub mod update_check;
 pub mod vsock;
 pub mod wait_cmd;
@@ -477,6 +479,12 @@ fn non_run(command: Command, json: bool) -> Result<ExitCode> {
                 Ok(ExitCode::SUCCESS)
             }
         },
+        Command::Migrate { dry_run } => migrate_cmd::migrate(dry_run, json),
+        Command::Uninstall {
+            delete_vms,
+            yes,
+            dry_run,
+        } => uninstall_cmd::uninstall(delete_vms, yes, dry_run, json),
     }
 }
 
@@ -502,3 +510,7 @@ mod api_rpc_tests;
 #[cfg(test)]
 #[path = "license_quality.rs"]
 mod license_quality;
+
+#[cfg(test)]
+#[path = "v1_quality.rs"]
+mod v1_quality;

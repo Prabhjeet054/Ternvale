@@ -76,6 +76,7 @@ pub fn run() -> Result<(), String> {
 
 fn boot_once(log_dir: &Path, serial_log: &Path, nvram: &Path, host: &Path) -> Result<(), String> {
     let vm = VmConfig {
+        format_version: 0,
         name: "uefi-tpm".to_string(),
         profile: Default::default(),
         iso: None,

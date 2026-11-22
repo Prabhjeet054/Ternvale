@@ -254,6 +254,17 @@ pub enum ConfigError {
         reason: String,
     },
 
+    /// On-disk `format_version` is newer than this build.
+    #[error(
+        "VM config format_version {found} is newer than this Ternvale (supports up to {supported}); upgrade the app"
+    )]
+    NewerFormat {
+        /// Version in the file.
+        found: u32,
+        /// Highest version this build understands.
+        supported: u32,
+    },
+
     /// A `[[disks]]` cache/queue field is out of range.
     #[error("{field}: {reason}")]
     InvalidDisk {

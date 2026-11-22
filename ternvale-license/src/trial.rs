@@ -7,7 +7,20 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use serde::{Deserialize, Serialize};
+
 use crate::LicenseError;
+
+/// On-disk license/trial store magic (`store.json`).
+pub const STORE_MAGIC: &str = "TVLS";
+/// Current `store.json` layout. Missing file is the v0.1.0 layout (bare `start` / `last_seen`).
+pub const STORE_VERSION: u32 = 1;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct StoreDoc {
+    magic: String,
+    version: u32,
+}
 
 /// Keychain service id for trial timestamps.
 pub const KEYCHAIN_SERVICE: &str = "com.ternvale.license";
@@ -90,6 +103,30 @@ impl FileStore {
         Self { dir: dir.into() }
     }
 
+    fn check_store_version(&self) -> Result<(), LicenseError> {
+        let path = self.dir.join("store.json");
+        match std::fs::read_to_string(&path) {
+            Ok(text) => {
+                let doc: StoreDoc = serde_json::from_str(&text)?;
+                if doc.magic != STORE_MAGIC {
+                    return Err(LicenseError::Version(format!(
+                        "license store magic {:?} is not {STORE_MAGIC:?}",
+                        doc.magic
+                    )));
+                }
+                if doc.version > STORE_VERSION {
+                    return Err(LicenseError::Version(format!(
+                        "license store version {} is newer than this Ternvale (supports up to {STORE_VERSION}); upgrade the app",
+                        doc.version
+                    )));
+                }
+                Ok(())
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(LicenseError::io("read license store.json", e)),
+        }
+    }
+
     /// Directory that holds trial files and `license.tvlk`.
     #[must_use]
     #[tracing::instrument(level = "debug", target = "ternvale::license", skip_all)]
@@ -120,17 +157,59 @@ impl FileStore {
 
 impl TrialStore for FileStore {
     fn load_start(&self) -> Result<Option<u64>, LicenseError> {
+        self.check_store_version()?;
         self.read_u64("start")
     }
     fn save_start(&self, unix: u64) -> Result<(), LicenseError> {
         self.write_u64("start", unix)
     }
     fn load_last_seen(&self) -> Result<Option<u64>, LicenseError> {
+        self.check_store_version()?;
         self.read_u64("last_seen")
     }
     fn save_last_seen(&self, unix: u64) -> Result<(), LicenseError> {
         self.write_u64("last_seen", unix)
     }
+}
+
+/// Write `store.json` for a v0.1.0 directory (`start` / `last_seen` only).
+/// Returns whether the file was created or rewritten.
+#[tracing::instrument(level = "debug", target = "ternvale::license", skip_all, fields(dir = %dir.display()))]
+pub fn migrate_file_store(dir: &Path) -> Result<bool, LicenseError> {
+    let path = dir.join("store.json");
+    if path.is_file() {
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| LicenseError::io("read license store.json", e))?;
+        let doc: StoreDoc = serde_json::from_str(&text)?;
+        if doc.magic != STORE_MAGIC {
+            return Err(LicenseError::Version(format!(
+                "license store magic {:?} is not {STORE_MAGIC:?}",
+                doc.magic
+            )));
+        }
+        if doc.version > STORE_VERSION {
+            return Err(LicenseError::Version(format!(
+                "license store version {} is newer than this Ternvale (supports up to {STORE_VERSION}); upgrade the app",
+                doc.version
+            )));
+        }
+        if doc.version == STORE_VERSION {
+            return Ok(false);
+        }
+    }
+    std::fs::create_dir_all(dir).map_err(|e| LicenseError::io("mkdir license store", e))?;
+    let json = serde_json::to_vec_pretty(&StoreDoc {
+        magic: STORE_MAGIC.into(),
+        version: STORE_VERSION,
+    })?;
+    std::fs::write(&path, json).map_err(|e| LicenseError::io("write license store.json", e))?;
+    tracing::info!(
+        target: "ternvale::license",
+        path = %path.display(),
+        version = STORE_VERSION,
+        "migrated license/trial store"
+    );
+    Ok(true)
 }
 
 /// Default trial directory under the user's logs/config root (tests override).
@@ -303,5 +382,32 @@ mod tests {
         s.save_last_seen(1_000_000).expect("ls");
         let eval = eval_now(&s, 100).expect("eval");
         assert_eq!(eval, 1_000_000);
+    }
+
+    #[test]
+    fn v0_1_0_file_store_migrates() {
+        let dir = std::env::temp_dir().join(format!("tvls-v0-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join("start"), b"10\n").expect("start");
+        let dirty = migrate_file_store(&dir).expect("mig");
+        assert!(dirty);
+        let store = FileStore::new(&dir);
+        assert_eq!(store.load_start().expect("load"), Some(10));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn newer_license_store_is_refused() {
+        let dir = std::env::temp_dir().join(format!("tvls-new-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join("store.json"), r#"{"magic":"TVLS","version":99}"#).expect("json");
+        let err = migrate_file_store(&dir).expect_err("future");
+        assert!(
+            err.to_string().contains("newer than this Ternvale"),
+            "{err}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

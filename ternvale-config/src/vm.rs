@@ -17,6 +17,13 @@ const RAM_QUANTUM_MIB: u64 = 16;
 const MIN_CPUS: u32 = 1;
 const MAX_CPUS: u32 = 16;
 
+/// Current `config.toml` layout (v1.0). `0` means a v0.1.0 file with no field.
+pub const FORMAT_VERSION: u32 = 1;
+
+fn is_zero_format(v: &u32) -> bool {
+    *v == 0
+}
+
 /// VM description loaded from TOML.
 ///
 /// `from_toml` and `from_path` validate before returning. A value built in code
@@ -24,6 +31,10 @@ const MAX_CPUS: u32 = 16;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VmConfig {
+    /// On-disk format. Missing / `0` is the v0.1.0 layout. This build writes
+    /// [`FORMAT_VERSION`]. Newer values are refused.
+    #[serde(default, skip_serializing_if = "is_zero_format")]
+    pub format_version: u32,
     /// Guest name. Also used in the host log file name.
     pub name: String,
     /// `"linux"` (default), `"windows"`, or `"macos"`. See [`Profile`].
@@ -229,6 +240,27 @@ impl VmConfig {
         })
     }
 
+    /// Stamp [`FORMAT_VERSION`] on a v0.1.0-era config (`format_version` 0).
+    #[tracing::instrument(level = "debug", target = "ternvale::config", skip_all)]
+    pub fn migrate_from_v0(&mut self) -> Result<(), ConfigError> {
+        if self.format_version > FORMAT_VERSION {
+            return Err(ConfigError::NewerFormat {
+                found: self.format_version,
+                supported: FORMAT_VERSION,
+            });
+        }
+        if self.format_version < FORMAT_VERSION {
+            tracing::info!(
+                target: "ternvale::config",
+                from = self.format_version,
+                to = FORMAT_VERSION,
+                "migrating VM config format_version"
+            );
+            self.format_version = FORMAT_VERSION;
+        }
+        Ok(())
+    }
+
     /// Check ranges and that input files exist.
     #[tracing::instrument(
         level = "debug",
@@ -237,6 +269,12 @@ impl VmConfig {
         fields(name = %self.name, cpus = self.cpus, ram_mib = self.ram_mib)
     )]
     pub fn validate(&self) -> Result<(), ConfigError> {
+        if self.format_version > FORMAT_VERSION {
+            return Err(ConfigError::NewerFormat {
+                found: self.format_version,
+                supported: FORMAT_VERSION,
+            });
+        }
         validate_name(&self.name)?;
         validate_cpus(self.cpus)?;
         validate_ram(self.ram_mib)?;

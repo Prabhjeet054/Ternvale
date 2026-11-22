@@ -22,30 +22,37 @@ struct CreateVMView: View {
 
     var body: some View {
         Form {
-            TextField("Name", text: $name)
-            Toggle("Windows 11 (unattended)", isOn: $windowsUnattended)
+            TextField("create.name", text: $name)
+                .ternvaleA11y(label: "create.name")
+            Toggle("create.windows", isOn: $windowsUnattended)
+                .ternvaleA11y(label: "create.windows")
             if windowsUnattended {
-                TextField("Windows ISO path", text: $windowsIso)
-                SecureField("Account password (Keychain)", text: $password)
-                TextField("Product key (optional)", text: $productKey)
-                Text("You supply the Windows ISO and licence. Ternvale never generates keys. Set TERNVALE_FIRMWARE (or --firmware) and build a tools ISO first; create is unattended-only.")
+                TextField("create.iso", text: $windowsIso)
+                    .ternvaleA11y(label: "create.iso")
+                SecureField("create.password", text: $password)
+                    .ternvaleA11y(label: "create.password")
+                TextField("create.productKey", text: $productKey)
+                    .ternvaleA11y(label: "create.productKey")
+                Text("create.windows.help")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                TextField("Kernel path (optional)", text: $kernelPath)
-                Text("Writes ~/Library/Application Support/Ternvale/vms/<name>/config.toml. You still need a real ARM64 kernel or firmware, and `ternvale create-disk` on disks/disk0.img before Start.")
+                TextField("create.kernel", text: $kernelPath)
+                    .ternvaleA11y(label: "create.kernel")
+                Text("create.linux.help")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: windowsUnattended ? 360 : 240)
+        .frame(minWidth: 520, minHeight: windowsUnattended ? 420 : 280)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button("create.cancel") { dismiss() }
+                    .ternvaleA11y(label: "create.cancel")
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Create") {
+                Button("create.create") {
                     onCreate(
                         NewVMRequest(
                             name: name,
@@ -59,9 +66,10 @@ struct CreateVMView: View {
                     dismiss()
                 }
                 .disabled(!canCreate)
+                .ternvaleA11y(label: "create.create", hint: "vm.new.hint")
             }
         }
-        .navigationTitle("New VM")
+        .navigationTitle("create.title")
     }
 
     private var canCreate: Bool {

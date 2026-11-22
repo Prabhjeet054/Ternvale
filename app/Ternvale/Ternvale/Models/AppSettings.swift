@@ -7,6 +7,7 @@ enum AppSettings {
     static let updateChannelKey = "updateChannel"
     static let autoInstallUpdatesKey = "autoInstallUpdates"
     static let crashReportingOptInKey = "crashReportingOptIn"
+    static let onboardingCompleteKey = "onboardingComplete"
 
     static var experimentalSeamlessWindows: Bool {
         get { UserDefaults.standard.bool(forKey: seamlessWindowsKey) }
@@ -34,5 +35,10 @@ enum AppSettings {
     static var crashReportingOptIn: Bool {
         get { UserDefaults.standard.bool(forKey: crashReportingOptInKey) }
         set { UserDefaults.standard.set(newValue, forKey: crashReportingOptInKey) }
+    }
+
+    static var onboardingComplete: Bool {
+        get { UserDefaults.standard.bool(forKey: onboardingCompleteKey) }
+        set { UserDefaults.standard.set(newValue, forKey: onboardingCompleteKey) }
     }
 }

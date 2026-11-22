@@ -22,29 +22,33 @@ struct VMSettingsView: View {
         TabView {
             Form {
             ForEach($nics) { $nic in
-                Section("NIC \(nic.id)") {
-                    Picker("Backend", selection: $nic.backend) {
-                        Text("User NAT").tag("user")
-                        Text("Loopback").tag("loopback")
-                        Text("vmnet").tag("vmnet")
+                Section("settings.nic \(nic.id)") {
+                    Picker("settings.backend", selection: $nic.backend) {
+                        Text("settings.userNat").tag("user")
+                        Text("settings.loopback").tag("loopback")
+                        Text("settings.vmnet").tag("vmnet")
                     }
+                    .ternvaleA11y(label: "settings.backend")
                     if nic.backend == "vmnet" {
-                        Picker("Mode", selection: $nic.mode) {
-                            Text("Shared (NAT)").tag("shared")
-                            Text("Host-only").tag("host-only")
-                            Text("Bridged").tag("bridged")
+                        Picker("settings.mode", selection: $nic.mode) {
+                            Text("settings.shared").tag("shared")
+                            Text("settings.hostOnly").tag("host-only")
+                            Text("settings.bridged").tag("bridged")
                         }
+                        .ternvaleA11y(label: "settings.mode")
                         if nic.mode == "host-only" {
-                            TextField("Virtual network name", text: $nic.network)
-                            Text("VMs that share this name can reach each other, not the Internet.")
+                            TextField("settings.networkName", text: $nic.network)
+                                .ternvaleA11y(label: "settings.networkName")
+                            Text("settings.hostOnly.help")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         if nic.mode == "bridged" {
                             if bridges.isEmpty {
-                                TextField("Bridge interface", text: $nic.bridgeInterface)
+                                TextField("settings.bridge", text: $nic.bridgeInterface)
+                                    .ternvaleA11y(label: "settings.bridge")
                             } else {
-                                Picker("Bridge interface", selection: $nic.bridgeInterface) {
+                                Picker("settings.bridge", selection: $nic.bridgeInterface) {
                                     ForEach(bridges, id: \.self) { name in
                                         Text(name).tag(name)
                                     }
@@ -57,10 +61,11 @@ struct VMSettingsView: View {
                     }
                 }
             }
-            Button("Add NIC") {
+            Button("settings.addNic") {
                 nics.append(NicConfig.user(id: nics.count))
             }
-            Section("x86 programs") {
+            .ternvaleA11y(label: "settings.addNic")
+            Section("settings.x86") {
                 X86SettingsSection(configURL: configURL)
             }
             if let error {
@@ -68,21 +73,23 @@ struct VMSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .tabItem { Text("Network") }
+        .tabItem { Text("settings.network") }
 
             PrivacySettingsView(configURL: configURL) {
                 onSave(nics)
             }
-            .tabItem { Text("Privacy") }
+            .tabItem { Text("settings.privacy") }
         }
-        .frame(minWidth: 520, minHeight: 420)
-        .navigationTitle("VM settings")
+        .frame(minWidth: 560, minHeight: 460)
+        .navigationTitle("settings.title")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button("create.cancel") { dismiss() }
+                    .ternvaleA11y(label: "create.cancel")
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
+                Button("settings.save") { save() }
+                    .ternvaleA11y(label: "settings.save")
             }
         }
         .onAppear {

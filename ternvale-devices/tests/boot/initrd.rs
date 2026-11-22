@@ -33,6 +33,7 @@ pub fn run() -> Result<(), String> {
     let cpus = boot_cpus(1)?;
     let root = assets_root();
     let vm = VmConfig {
+        format_version: 0,
         name: "boot".to_string(),
         profile: Default::default(),
         iso: None,

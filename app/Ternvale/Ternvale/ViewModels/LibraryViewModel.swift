@@ -14,6 +14,9 @@ final class LibraryViewModel: ObservableObject {
     @Published var showCreateVM = false
     @Published var showVMSettings = false
     @Published var showPreferences = false
+    @Published var showOnboarding = false
+    @Published var showHelp = false
+    @Published var showUninstall = false
     @Published var crashOffer: CrashReportPayload?
     @Published var showCrashOffer = false
     /// From `status.capabilities.custom_display_pipeline`. Missing: assume Metal.
@@ -69,6 +72,9 @@ final class LibraryViewModel: ObservableObject {
     func onAppear() {
         if CrashHeartbeat.takeLaunchOffer() {
             presentCrashOffer(vmName: "app", reason: "The previous Ternvale app session ended without a clean shutdown.")
+        }
+        if !AppSettings.onboardingComplete {
+            showOnboarding = true
         }
         refreshLibrary()
         pollTask = Task { [weak self] in

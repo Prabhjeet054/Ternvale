@@ -26,6 +26,7 @@ fn boots_to_a_busybox_prompt_and_echoes_hello() {
     let guard = ternvale_log::init(config).expect("log");
 
     let vm = VmConfig {
+        format_version: 0,
         name: "linux".to_string(),
         profile: Default::default(),
         iso: None,

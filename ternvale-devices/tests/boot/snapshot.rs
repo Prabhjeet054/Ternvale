@@ -176,6 +176,7 @@ fn boot_phase(
 ) -> Result<(), String> {
     let serial_log = log_dir.join(format!("{label}-serial.log"));
     let vm = VmConfig {
+        format_version: 0,
         name: format!("boot-snapshot-{label}"),
         profile: Default::default(),
         iso: None,

@@ -128,6 +128,7 @@ fn run_once(
 ) -> Result<(), String> {
     let serial_log = log_dir.join(format!("{label}-serial.log"));
     let vm = VmConfig {
+        format_version: 0,
         name: format!("boot-{}-{label}", transport.scenario()),
         profile: Default::default(),
         iso: None,

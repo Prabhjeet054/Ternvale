@@ -345,6 +345,7 @@ fn boot_once(
     ];
 
     let vm = VmConfig {
+        format_version: 0,
         name: format!("boot-clone-{holder}-{label}"),
         profile: Default::default(),
         iso: None,

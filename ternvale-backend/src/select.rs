@@ -93,6 +93,7 @@ mod tests {
 
     fn cfg(profile: Profile, backend: BackendKind, tpm: Option<bool>) -> VmConfig {
         VmConfig {
+            format_version: 0,
             name: "t".into(),
             profile,
             backend,

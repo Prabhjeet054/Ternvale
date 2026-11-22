@@ -1,0 +1,13 @@
+{
+  "magic": "TVSB",
+  "version": 99,
+  "vm_name": "future",
+  "label": "x",
+  "created_unix_ms": 0,
+  "ram_base": 0,
+  "ram_size": 0,
+  "ram_policy": "full",
+  "gic_bytes": 0,
+  "vcpu_count": 1,
+  "limitations": []
+}

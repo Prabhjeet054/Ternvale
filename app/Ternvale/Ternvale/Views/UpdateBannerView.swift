@@ -8,9 +8,9 @@ struct UpdateBannerView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("New version available")
+                Text("update.new")
                     .font(.headline)
-                Text("\(banner.remoteVersion) is out (you have \(banner.currentVersion)).")
+                Text("update.body \(banner.remoteVersion) \(banner.currentVersion)")
                     .font(.subheadline)
                 if let notes = banner.notes, !notes.isEmpty {
                     Text(notes)
@@ -21,11 +21,13 @@ struct UpdateBannerView: View {
             }
             Spacer()
             if let url = banner.learnMore {
-                Button("Learn more") {
+                Button("update.learnMore") {
                     NSWorkspace.shared.open(url)
                 }
+                .ternvaleA11y(label: "update.learnMore")
             }
-            Button("Dismiss", action: onDismiss)
+            Button("update.dismiss", action: onDismiss)
+                .ternvaleA11y(label: "update.dismiss")
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

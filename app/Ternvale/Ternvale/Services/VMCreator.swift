@@ -41,6 +41,7 @@ enum VMCreator {
         let serial = vmDir.appendingPathComponent("serial.log")
         let configURL = vmDir.appendingPathComponent("config.toml")
         let text = """
+        format_version = 1
         name = "\(trimmed)"
         cpus = 1
         ram_mib = 256

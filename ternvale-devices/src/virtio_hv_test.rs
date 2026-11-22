@@ -31,6 +31,7 @@ fn linux_probes_a_virtio_mmio_dummy() {
     let guard = ternvale_log::init(config).expect("log");
 
     let vm = VmConfig {
+        format_version: 0,
         name: "virtio-linux".to_string(),
         profile: Default::default(),
         iso: None,

@@ -247,6 +247,7 @@ fn linux(log_dir: &Path, host_log: &Path, installer: &Path, drivers: &Path) -> R
     let initrd_path = log_dir.join("media-initramfs.cpio");
     std::fs::write(&initrd_path, initrd).map_err(|err| format!("write initrd: {err}"))?;
     let vm = VmConfig {
+        format_version: 0,
         name: "win-media-linux".to_string(),
         profile: Default::default(),
         iso: Some(ternvale_config::IsoSection {

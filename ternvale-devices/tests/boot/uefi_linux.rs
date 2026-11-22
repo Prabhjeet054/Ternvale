@@ -65,6 +65,7 @@ fn boot(
     host_log: &Path,
 ) -> Result<(), String> {
     let vm = VmConfig {
+        format_version: 0,
         name: "uefi-linux".to_string(),
         profile: Default::default(),
         iso: None,

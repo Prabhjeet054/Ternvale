@@ -11,20 +11,20 @@ struct CrashReportPreviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Crash report preview")
+            Text("crash.title")
                 .font(.title2)
-            Text("Nothing is sent until you click Send. Guest serial output and guest files are excluded.")
+            Text("crash.body")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if payload.items.contains(where: { $0.name.contains("memory.dump") }) {
-                Text("PRIVACY: memory.dump is guest RAM and can contain passwords and keys. Do not send it unless you accept that risk.")
+                Text("crash.privacyDump")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
             List(payload.items) { item in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(item.included ? "Include" : "Omit")
+                        Text(item.included ? "crash.include" : "crash.omit")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(item.included ? .green : .secondary)
                         Text(item.kind)
@@ -51,24 +51,26 @@ struct CrashReportPreviewView: View {
                 .padding(.vertical, 2)
             }
             if !optedIn {
-                Text("Crash reporting is off. Enable it in Preferences to send this report.")
+                Text("crash.off")
                     .foregroundStyle(.orange)
             }
             if let error {
                 Text(error).foregroundStyle(.red)
             }
             HStack {
-                Button("Don't Send", action: onCancel)
+                Button("crash.dontSend", action: onCancel)
+                    .ternvaleA11y(label: "crash.dontSend")
                 Spacer()
-                Button("Send") {
+                Button("crash.send") {
                     sending = true
                     onSend()
                 }
                 .disabled(!optedIn || sending || payload.includedItems.isEmpty)
+                .ternvaleA11y(label: "crash.send", hint: "crash.body")
                 .keyboardShortcut(.defaultAction)
             }
         }
         .padding()
-        .frame(minWidth: 520, minHeight: 360)
+        .frame(minWidth: 600, minHeight: 400)
     }
 }

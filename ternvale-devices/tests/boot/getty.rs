@@ -66,6 +66,7 @@ pub fn run() -> Result<(), String> {
 
     let serial_log = log_dir.join("guest-serial.log");
     let vm = VmConfig {
+        format_version: 0,
         name: "boot-getty".to_string(),
         profile: Default::default(),
         iso: None,

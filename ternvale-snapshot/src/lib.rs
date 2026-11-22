@@ -57,7 +57,9 @@ pub enum SnapshotError {
         expected: &'static str,
     },
     /// File version is not supported.
-    #[error("unsupported {kind} snapshot version {found} (supported: {supported})")]
+    #[error(
+        "unsupported {kind} snapshot version {found} (this Ternvale supports up to {supported}); upgrade the app if the file is from a newer Ternvale"
+    )]
     UnsupportedVersion {
         /// `"stack"` or `"delta"`.
         kind: &'static str,

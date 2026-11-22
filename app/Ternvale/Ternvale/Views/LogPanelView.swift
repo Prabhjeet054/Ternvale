@@ -7,8 +7,9 @@ struct LogPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Host log")
+                Text("log.host")
                     .font(.headline)
+                    .ternvaleA11y(label: "log.host", hint: "log.host.hint")
                 if let path {
                     Text(path.lastPathComponent)
                         .font(.caption)

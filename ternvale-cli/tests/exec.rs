@@ -96,6 +96,7 @@ impl Drop for Live {
 
 fn dummy_config(name: &str) -> VmConfig {
     VmConfig {
+        format_version: 0,
         name: name.into(),
         profile: Default::default(),
         iso: None,

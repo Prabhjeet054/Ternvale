@@ -117,6 +117,7 @@ fn one_vm(
 
     let serial_log = log_dir.join(format!("{tag}-serial.log"));
     let vm = VmConfig {
+        format_version: 0,
         name: format!("boot-encryption-{tag}"),
         profile: Default::default(),
         iso: None,

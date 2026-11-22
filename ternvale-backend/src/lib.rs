@@ -185,6 +185,7 @@ mod tests {
     fn dummy_config(name: &str, cpus: u32) -> VmConfig {
         use std::path::PathBuf;
         VmConfig {
+            format_version: 0,
             name: name.into(),
             profile: Profile::Linux,
             backend: BackendKind::Native,

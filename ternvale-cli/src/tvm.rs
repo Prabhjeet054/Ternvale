@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 pub const MAGIC: &str = "TERNVALE-TVM";
 /// Current manifest layout.
 pub const VERSION: u32 = 1;
+/// Oldest readable manifest (`v0.1.0` shipped `1`).
+pub const VERSION_MIN: u32 = 1;
 /// Manifest file name inside the bundle directory.
 pub const MANIFEST: &str = "MANIFEST.json";
 
@@ -110,14 +112,27 @@ impl TvmManifest {
                 parsed.magic
             ));
         }
-        if parsed.version != VERSION {
+        if parsed.version > VERSION {
             tracing::warn!(
                 target: "ternvale::cli",
                 version = parsed.version,
-                "tvm manifest version rejected"
+                supported = VERSION,
+                "tvm manifest from a newer Ternvale"
             );
             return Err(format!(
-                "tvm manifest version {} is not supported (this build reads {VERSION})",
+                "tvm manifest version {} is newer than this Ternvale (supports up to {VERSION}); upgrade the app",
+                parsed.version
+            ));
+        }
+        if parsed.version < VERSION_MIN {
+            tracing::warn!(
+                target: "ternvale::cli",
+                version = parsed.version,
+                min = VERSION_MIN,
+                "tvm manifest too old"
+            );
+            return Err(format!(
+                "tvm manifest version {} is too old (this build reads {VERSION_MIN}..={VERSION})",
                 parsed.version
             ));
         }
@@ -174,7 +189,15 @@ mod tests {
         let mut v2 = good.clone();
         v2.version = 99;
         let err = TvmManifest::parse(&serde_json::to_string(&v2).expect("v2")).unwrap_err();
-        assert!(err.contains("version 99"), "{err}");
+        assert!(
+            err.contains("newer than this Ternvale") && err.contains("99"),
+            "{err}"
+        );
+        let v0 = include_str!("../testdata/migrate/v0.1.0-MANIFEST.json");
+        TvmManifest::parse(v0).expect("v0.1.0 tvm");
+        let future = include_str!("../testdata/migrate/future-MANIFEST.json");
+        let err = TvmManifest::parse(future).unwrap_err();
+        assert!(err.contains("newer than this Ternvale"), "{err}");
         assert!(check_rel("../etc/passwd").is_err());
         assert!(check_rel("/abs").is_err());
         assert!(check_rel("disks/disk0.img").is_ok());

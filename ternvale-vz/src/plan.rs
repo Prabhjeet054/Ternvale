@@ -358,6 +358,7 @@ mod tests {
 
     fn linux() -> VmConfig {
         VmConfig {
+            format_version: 0,
             name: "vz-linux".into(),
             profile: Profile::Linux,
             backend: BackendKind::Vz,

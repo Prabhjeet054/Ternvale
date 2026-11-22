@@ -58,6 +58,7 @@ pub fn run() -> Result<(), String> {
     let serial_log = log_dir.join("guest-serial.log");
     let cpus = boot_cpus(1)?;
     let vm = VmConfig {
+        format_version: 0,
         name: "boot-devices".to_string(),
         profile: Default::default(),
         iso: None,

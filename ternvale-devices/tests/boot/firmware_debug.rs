@@ -73,6 +73,7 @@ pub fn run() -> Result<(), String> {
 
 fn boot(firmware: &Path, serial_log: &Path, log_dir: &Path, host_log: &Path) -> Result<(), String> {
     let vm = VmConfig {
+        format_version: 0,
         name: "uefi-debug".to_string(),
         profile: Default::default(),
         iso: None,

@@ -146,6 +146,7 @@ mod tests {
     #[test]
     fn finds_forwarded_guest_22() {
         let mut config = VmConfig {
+            format_version: 0,
             name: "x".into(),
             profile: Default::default(),
             cpus: 1,

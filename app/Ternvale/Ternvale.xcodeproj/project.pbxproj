@@ -67,6 +67,13 @@
 		B1000000000000000000003A /* PrivacyConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003A /* PrivacyConfigTests.swift */; };
 		B1000000000000000000003B /* SeamlessGuestWindowHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003B /* SeamlessGuestWindowHost.swift */; };
 		B1000000000000000000003C /* SeamlessCropMetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003C /* SeamlessCropMetalView.swift */; };
+		B1000000000000000000003D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003D /* Localizable.xcstrings */; };
+		B1000000000000000000003E /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003E /* OnboardingView.swift */; };
+		B1000000000000000000003F /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003F /* HelpView.swift */; };
+		B10000000000000000000040 /* UninstallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000040 /* UninstallView.swift */; };
+		B10000000000000000000041 /* A11y.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000041 /* A11y.swift */; };
+		B10000000000000000000042 /* DoctorRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000042 /* DoctorRunner.swift */; };
+		B10000000000000000000043 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000043 /* LocalizationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -130,6 +137,13 @@
 		B2000000000000000000003A /* PrivacyConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyConfigTests.swift; sourceTree = "<group>"; };
 		B2000000000000000000003B /* SeamlessGuestWindowHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeamlessGuestWindowHost.swift; sourceTree = "<group>"; };
 		B2000000000000000000003C /* SeamlessCropMetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeamlessCropMetalView.swift; sourceTree = "<group>"; };
+		B2000000000000000000003D /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B2000000000000000000003E /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		B2000000000000000000003F /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
+		B20000000000000000000040 /* UninstallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallView.swift; sourceTree = "<group>"; };
+		B20000000000000000000041 /* A11y.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = A11y.swift; sourceTree = "<group>"; };
+		B20000000000000000000042 /* DoctorRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorRunner.swift; sourceTree = "<group>"; };
+		B20000000000000000000043 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		B30000000000000000000001 /* Ternvale.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ternvale.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B30000000000000000000002 /* TernvaleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TernvaleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -166,6 +180,7 @@
 				B50000000000000000000007 /* Services */,
 				B5000000000000000000000A /* LaunchDaemons */,
 				B2000000000000000000000D /* Assets.xcassets */,
+				B2000000000000000000003D /* Localizable.xcstrings */,
 				B2000000000000000000000E /* Info.plist */,
 			);
 			path = Ternvale;
@@ -193,6 +208,7 @@
 				B20000000000000000000032 /* AppcastTests.swift */,
 				B20000000000000000000033 /* CrashRedactorTests.swift */,
 				B20000000000000000000034 /* CrashReporterTests.swift */,
+				B20000000000000000000043 /* LocalizationTests.swift */,
 			);
 			path = TernvaleTests;
 			sourceTree = "<group>";
@@ -212,6 +228,10 @@
 				B20000000000000000000039 /* PrivacySettingsView.swift */,
 				B2000000000000000000002F /* PreferencesView.swift */,
 				B20000000000000000000030 /* CrashReportPreviewView.swift */,
+				B2000000000000000000003E /* OnboardingView.swift */,
+				B2000000000000000000003F /* HelpView.swift */,
+				B20000000000000000000040 /* UninstallView.swift */,
+				B20000000000000000000041 /* A11y.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -257,6 +277,7 @@
 				B2000000000000000000002E /* SparkleUpdater.swift */,
 				B20000000000000000000031 /* CrashHeartbeat.swift */,
 				B20000000000000000000070 /* VmmSupervisor.swift */,
+				B20000000000000000000042 /* DoctorRunner.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -367,6 +388,8 @@
 			knownRegions = (
 				en,
 				Base,
+				fr,
+				"en-XA",
 			);
 			mainGroup = B50000000000000000000001;
 			packageReferences = (
@@ -388,6 +411,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B1000000000000000000000D /* Assets.xcassets in Resources */,
+				B1000000000000000000003D /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -440,6 +464,7 @@
 				B10000000000000000000032 /* AppcastTests.swift in Sources */,
 				B10000000000000000000033 /* CrashRedactorTests.swift in Sources */,
 				B10000000000000000000034 /* CrashReporterTests.swift in Sources */,
+				B10000000000000000000043 /* LocalizationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -494,6 +519,11 @@
 				B10000000000000000000030 /* CrashReportPreviewView.swift in Sources */,
 				B10000000000000000000031 /* CrashHeartbeat.swift in Sources */,
 				B10000000000000000000070 /* VmmSupervisor.swift in Sources */,
+				B1000000000000000000003E /* OnboardingView.swift in Sources */,
+				B1000000000000000000003F /* HelpView.swift in Sources */,
+				B10000000000000000000040 /* UninstallView.swift in Sources */,
+				B10000000000000000000041 /* A11y.swift in Sources */,
+				B10000000000000000000042 /* DoctorRunner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -547,7 +577,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ternvale.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -570,7 +600,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ternvale.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -585,7 +615,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ternvale.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -600,7 +630,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ternvale.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

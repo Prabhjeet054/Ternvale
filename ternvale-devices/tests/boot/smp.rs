@@ -47,6 +47,7 @@ pub fn run() -> Result<(), String> {
     }
     let root = assets_root();
     let vm = VmConfig {
+        format_version: 0,
         name: "boot-smp".to_string(),
         profile: Default::default(),
         iso: None,

@@ -1,0 +1,8 @@
+{
+  "magic": "TERNVALE-TVM",
+  "version": 99,
+  "source_vm": "future",
+  "created": "2099-01-01T00:00:00+00:00",
+  "zstd": false,
+  "files": []
+}

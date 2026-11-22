@@ -261,6 +261,7 @@ mod tests {
         use crate::plan::VzPlan;
 
         let mut config = VmConfig {
+            format_version: 0,
             name: "vz-linux".into(),
             profile: Profile::Linux,
             backend: BackendKind::Vz,

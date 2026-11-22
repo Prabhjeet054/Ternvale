@@ -527,6 +527,42 @@ mod tests {
     }
 
     #[test]
+    fn fixture_v0_1_0_meta_is_in_supported_range() {
+        let meta: VmSnapshotMeta =
+            serde_json::from_str(include_str!("../testdata/migrate/v0.1.0-meta.json"))
+                .expect("v0.1.0 meta");
+        assert_eq!(meta.version, 1);
+        assert!((BUNDLE_VERSION_MIN..=BUNDLE_VERSION).contains(&meta.version));
+    }
+
+    #[test]
+    fn fixture_future_meta_is_newer_than_supported() {
+        let meta: VmSnapshotMeta =
+            serde_json::from_str(include_str!("../testdata/migrate/future-meta.json"))
+                .expect("future meta");
+        assert!(meta.version > BUNDLE_VERSION);
+        let dir = std::env::temp_dir().join(format!("tvsb-future-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("dir");
+        fs::write(
+            dir.join(META),
+            include_str!("../testdata/migrate/future-meta.json"),
+        )
+        .expect("meta");
+        fs::write(dir.join(GIC), &[]).expect("gic");
+        fs::write(dir.join(RAM), &[]).expect("ram");
+        fs::write(dir.join(VCPUS), "[]").expect("vcpus");
+        fs::write(dir.join(DEVICES), "{}").expect("devices");
+        let err = read_bundle(&dir).expect_err("future bundle");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("upgrade the app") && msg.contains("99"),
+            "{msg}"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn old_meta_without_cpu_fields_still_loads() {
         let json = r#"{
             "magic": "TVSB",

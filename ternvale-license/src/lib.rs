@@ -21,3 +21,6 @@ mod quality_fuzz;
 pub use check::{current, evaluate, install_file, require_new_session, EvaluateInput};
 pub use error::LicenseError;
 pub use status::Entitlement;
+pub use trial::{
+    migrate_file_store, FileStore, MemoryStore, TrialStore, STORE_MAGIC, STORE_VERSION,
+};

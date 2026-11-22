@@ -36,6 +36,7 @@ impl Drop for TempDir {
 
 fn config(vsock: Option<VsockSection>) -> VmConfig {
     VmConfig {
+        format_version: 0,
         name: "agentvm".into(),
         profile: Default::default(),
         iso: None,

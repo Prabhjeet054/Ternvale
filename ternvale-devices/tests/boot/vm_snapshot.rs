@@ -51,6 +51,7 @@ pub fn run() -> Result<(), String> {
     let serial_log = log_dir.join("guest-serial.log");
     let bundle_dir = log_dir.join("snapshot-bundle");
     let vm = VmConfig {
+        format_version: 0,
         name: "boot-vm-snapshot".to_string(),
         profile: Default::default(),
         iso: None,

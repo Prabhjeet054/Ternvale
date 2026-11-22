@@ -164,6 +164,7 @@ fn boot_vm(
         .map_err(|e| e.to_string())?;
     let serial_log = log_dir.join(format!("{name}-serial.log"));
     let vm = VmConfig {
+        format_version: 0,
         name: name.to_string(),
         profile: Default::default(),
         iso: None,

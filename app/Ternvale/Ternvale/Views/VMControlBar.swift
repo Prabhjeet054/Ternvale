@@ -30,28 +30,37 @@ struct VMControlBar: View {
                             .foregroundStyle(colorForPhase)
                     }
                 } else {
-                    Text("Select a VM")
+                    Text("vm.select")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Start", action: onStart)
+                Button("vm.start", action: onStart)
                     .disabled(vm == nil || isBusy || isRunning)
-                Button("Stop", action: onStop)
+                    .ternvaleA11y(label: "vm.start", hint: "vm.start.hint")
+                    .keyboardShortcut("r", modifiers: [.command])
+                Button("vm.stop", action: onStop)
                     .disabled(vm == nil || isBusy || !isRunning)
-                Button("Pause", action: onPause)
+                    .ternvaleA11y(label: "vm.stop", hint: "vm.stop.hint")
+                    .keyboardShortcut(".", modifiers: [.command])
+                Button("vm.pause", action: onPause)
                     .disabled(vm == nil || isBusy || phase != .running)
-                Button("Resume", action: onResume)
+                    .ternvaleA11y(label: "vm.pause", hint: "vm.pause.hint")
+                Button("vm.resume", action: onResume)
                     .disabled(vm == nil || isBusy || phase != .paused)
-                Button("Settings…", action: onSettings)
+                    .ternvaleA11y(label: "vm.resume", hint: "vm.resume.hint")
+                Button("vm.settings", action: onSettings)
                     .disabled(vm == nil || isBusy || isRunning)
-                    .help("Edit virtio-net backend and vmnet mode (shared / host-only / bridged).")
-                Button("Send feedback…", action: onSendFeedback)
+                    .ternvaleA11y(label: "vm.settings", hint: "vm.settings.hint")
+                    .help("vm.settings.help")
+                Button("app.sendFeedback", action: onSendFeedback)
                     .disabled(vm == nil || isBusy)
-                    .help("Zip this VM's crash bundle (Step 30) and open a mail draft. Nothing is uploaded.")
-                Toggle("Seamless windows (experimental)", isOn: $seamlessWindows)
+                    .ternvaleA11y(label: "app.sendFeedback")
+                    .help("app.sendFeedback.help")
+                Toggle("vm.seamless", isOn: $seamlessWindows)
                     .toggleStyle(.switch)
                     .disabled(isBusy)
-                    .help("One macOS window per guest app (Windows EnumWindows / Linux wmctrl). Off by default. Turn off while running to restore the embedded display; turn on before Start. Falls back if the guest agent is missing.")
+                    .ternvaleA11y(label: "vm.seamless")
+                    .help("vm.seamless.help")
                     .onChange(of: seamlessWindows) { _, enabled in
                         if !enabled {
                             onSeamlessDisabled()
@@ -59,7 +68,7 @@ struct VMControlBar: View {
                     }
             }
             if phase == .crashed, let crashSummary {
-                GroupBox("Crash summary") {
+                GroupBox("vm.crashSummary") {
                     Text(crashSummary)
                         .font(.caption)
                         .foregroundStyle(.primary)

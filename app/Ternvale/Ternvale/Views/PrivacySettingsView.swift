@@ -21,11 +21,10 @@ struct PrivacySettingsView: View {
 
     var body: some View {
         Form {
-            Section("Microphone") {
-                Toggle("Allow microphone into this VM", isOn: $microphone)
-                Text(
-                    "Off by default. macOS will ask for microphone access the first time capture starts (NSMicrophoneUsageDescription). Audio is never recorded or written to logs."
-                )
+            Section("privacy.mic") {
+                Toggle("privacy.mic.toggle", isOn: $microphone)
+                    .ternvaleA11y(label: "privacy.mic.toggle", hint: "privacy.mic.help")
+                Text("privacy.mic.help")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 if let live {
@@ -33,11 +32,10 @@ struct PrivacySettingsView: View {
                         .font(.caption)
                 }
             }
-            Section("Camera") {
-                Toggle("Allow camera into this VM", isOn: $camera)
-                Text(
-                    "Off by default. Presented through the guest agent (not USB Video Class). xHCI has no isochronous transfers, so a virtual UVC device is not attached. Video is never recorded or logged."
-                )
+            Section("privacy.camera") {
+                Toggle("privacy.camera.toggle", isOn: $camera)
+                    .ternvaleA11y(label: "privacy.camera.toggle", hint: "privacy.camera.help")
+                Text("privacy.camera.help")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 if let live {
@@ -47,17 +45,17 @@ struct PrivacySettingsView: View {
                     .font(.caption)
                 }
             }
-            Section("USB") {
-                LabeledContent("xHCI controller") {
-                    Text(usbEnabled ? "On" : "Off")
+            Section("privacy.usb") {
+                LabeledContent("privacy.usb.xhci") {
+                    Text(usbEnabled ? "privacy.on" : "privacy.off")
                 }
-                Text("Edit [usb] in config.toml to change the controller or passthrough devices.")
+                Text("privacy.usb.help")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section("Shared folders") {
+            Section("privacy.shares") {
                 if shares.isEmpty {
-                    Text("None").foregroundStyle(.secondary)
+                    Text("privacy.none").foregroundStyle(.secondary)
                 } else {
                     ForEach(Array(shares.enumerated()), id: \.offset) { _, share in
                         VStack(alignment: .leading) {
@@ -66,38 +64,40 @@ struct PrivacySettingsView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             if share.readOnly {
-                                Text("Read only").font(.caption2)
+                                Text("privacy.readOnly").font(.caption2)
                             }
                         }
                     }
                 }
             }
-            Section("Clipboard") {
-                LabeledContent("Guest agent clipboard") {
-                    Text(clipboard ? "On" : "Off")
+            Section("privacy.clipboard") {
+                LabeledContent("privacy.clipboard.agent") {
+                    Text(clipboard ? "privacy.on" : "privacy.off")
                 }
-                Toggle("Rich clipboard (PNG, RTF, HTML, files)", isOn: $clipboardRich)
-                Toggle("Drag and drop with Finder", isOn: $clipboardDnd)
-                Text(
-                    "Off by default. Transfers larger than clipboard.confirm_mib ask first. Incoming names are sanitized; existing files are never overwritten silently."
-                )
+                Toggle("privacy.clipboard.rich", isOn: $clipboardRich)
+                    .ternvaleA11y(label: "privacy.clipboard.rich")
+                Toggle("privacy.clipboard.dnd", isOn: $clipboardDnd)
+                    .ternvaleA11y(label: "privacy.clipboard.dnd")
+                Text("privacy.clipboard.help")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-            Section("Guest apps") {
-                Toggle("Start Menu launchers in ~/Applications/Ternvale Apps", isOn: $launchers)
-                Toggle("Open Mac files in guest apps (share path only)", isOn: $openInGuest)
-                Toggle("Open guest links/files with macOS default apps", isOn: $openOnHost)
-                Text(
-                    "Off by default, per VM. URLs are limited to http, https, and mailto unless you add a scheme. file: is never allowed. The first use of each association asks for confirmation. Uninstall launchers with ternvale apps uninstall-stubs."
-                )
+            Section("privacy.apps") {
+                Toggle("privacy.launchers", isOn: $launchers)
+                    .ternvaleA11y(label: "privacy.launchers")
+                Toggle("privacy.openInGuest", isOn: $openInGuest)
+                    .ternvaleA11y(label: "privacy.openInGuest")
+                Toggle("privacy.openOnHost", isOn: $openOnHost)
+                    .ternvaleA11y(label: "privacy.openOnHost")
+                Text("privacy.apps.help")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
             if let error {
                 Text(error).foregroundStyle(.red).font(.caption)
             }
-            Button("Save privacy") { save() }
+            Button("privacy.save") { save() }
+                .ternvaleA11y(label: "privacy.save")
         }
         .formStyle(.grouped)
         .onAppear(perform: load)

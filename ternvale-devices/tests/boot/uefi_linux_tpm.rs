@@ -190,6 +190,7 @@ fn boot_once(
 ) -> Result<(String, Option<String>), String> {
     let serial_log = log_dir.join(format!("guest-serial-{boot}.log"));
     let vm = VmConfig {
+        format_version: 0,
         name: "uefi-linux-tpm".to_string(),
         profile: Default::default(),
         iso: None,

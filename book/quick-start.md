@@ -59,6 +59,26 @@ ternvale run alpine.toml
 
 Library VMs live under `~/Library/Application Support/Ternvale/vms/`.
 
+## First Windows VM
+
+Use your own Windows 11 ARM ISO. Interactive Setup is not wired:
+
+```sh
+ternvale create --windows --name win11 --iso /path/to/Win11_ARM.iso --unattended
+```
+
+See [Windows VMs](windows.md) for firmware, tools ISO, and licence notes.
+
+## First macOS VM
+
+Use an IPSW you downloaded from Apple:
+
+```sh
+ternvale create --macos --name macos-guest --ipsw /path/to/UniversalMac.ipsw
+```
+
+See [macOS VMs](macos.md).
+
 ## Updates
 
 **Ternvale → Check for Updates…**, or **Ternvale → Settings**, or

@@ -67,6 +67,7 @@ fn boot_once(
     script: impl FnOnce(&mut Shell<'_>) -> Result<(), String> + Send + 'static,
 ) -> Result<(), String> {
     let vm = VmConfig {
+        format_version: 0,
         name: "uefi".to_string(),
         profile: Default::default(),
         iso: None,

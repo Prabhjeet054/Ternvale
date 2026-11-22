@@ -89,6 +89,7 @@ fn windows_sets_every_derived_flag_and_defaults_to_the_windows_11_minimums() {
 /// it: a struct literal checked with `validate`, not parsed TOML.
 fn windows_in_code(dir: &Dir, cpus: u32, ram_mib: u64) -> VmConfig {
     VmConfig {
+        format_version: 0,
         name: "win".to_string(),
         profile: Profile::Windows,
         iso: None,
@@ -298,6 +299,7 @@ fn backend_key_parses_native_vz_auto() {
 /// boot of `Image` + `initramfs.cpio`, 1 vCPU, 256 MiB, no firmware.
 fn step18_harness(dir: &Dir, profile: Profile) -> VmConfig {
     VmConfig {
+        format_version: 0,
         name: "boot".to_string(),
         profile,
         iso: None,

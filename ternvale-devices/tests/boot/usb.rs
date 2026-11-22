@@ -36,6 +36,7 @@ pub fn run() -> Result<(), String> {
     let started = Instant::now();
     let cpus = boot_cpus(1)?;
     let vm = VmConfig {
+        format_version: 0,
         name: "boot-usb".to_string(),
         profile: Default::default(),
         iso: None,

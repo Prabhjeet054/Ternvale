@@ -11,7 +11,8 @@ struct X86SettingsSection: View {
 
     var body: some View {
         Group {
-            Toggle("Run x86 programs", isOn: $enabled)
+            Toggle("x86.run", isOn: $enabled)
+                .ternvaleA11y(label: "x86.run")
                 .onChange(of: enabled) { _, on in
                     persist(enabled: on)
                 }
@@ -28,14 +29,18 @@ struct X86SettingsSection: View {
                         .foregroundStyle(.secondary)
                 }
                 if plan.setupKind != "none" {
-                    Button(setupTitle(plan)) {
+                    Button {
                         runSetup()
+                    } label: {
+                        Text(LocalizedStringKey(setupTitle(plan)))
                     }
+                    .ternvaleA11y(label: LocalizedStringKey(setupTitle(plan)))
                     .disabled(busy || plan.setupKind == "windows-woa")
                 }
             }
             if busy {
-                ProgressView("Running x86 setup…")
+                ProgressView("x86.setup.busy")
+                    .ternvaleA11y(label: "x86.setup.busy")
             }
             if let message {
                 Text(message).font(.caption).foregroundStyle(.secondary)
@@ -47,15 +52,15 @@ struct X86SettingsSection: View {
     private func setupTitle(_ plan: X86Plan) -> String {
         switch plan.setupKind {
         case "fex-rootfs":
-            return "Set up FEX RootFS"
+            return "x86.setup.fex"
         case "rosetta-guest-setup":
-            return "Run guest setup (Rosetta)"
+            return "x86.setup.rosetta"
         case "qemu-user":
-            return "Install qemu-user-static"
+            return "x86.setup.qemu"
         case "windows-woa":
-            return "Windows x64 is in-guest"
+            return "x86.setup.woa"
         default:
-            return "Set up x86"
+            return "x86.setup"
         }
     }
 

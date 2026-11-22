@@ -86,6 +86,18 @@ struct ContentView: View {
                 onConsentChanged: sparkle.applyConsent
             )
         }
+        .sheet(isPresented: $library.showOnboarding) {
+            OnboardingView(
+                onCreateFirstVM: { library.showCreateVM = true },
+                onFinished: { AppSettings.onboardingComplete = true }
+            )
+        }
+        .sheet(isPresented: $library.showHelp) {
+            HelpView()
+        }
+        .sheet(isPresented: $library.showUninstall) {
+            UninstallView()
+        }
         .onAppear {
             library.onAppear()
             sparkle.start()
@@ -103,6 +115,12 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .ternvaleShowPreferences)) { _ in
             library.showPreferences = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .ternvaleShowHelp)) { _ in
+            library.showHelp = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .ternvaleShowUninstall)) { _ in
+            library.showUninstall = true
         }
         .onChange(of: library.selection?.name) { _, name in
             logTailer.follow(vmName: name)

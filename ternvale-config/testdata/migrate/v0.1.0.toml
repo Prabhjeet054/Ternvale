@@ -1,0 +1,6 @@
+# v0.1.0 library config: no format_version field.
+name = "legacy"
+cpus = 1
+ram_mib = 256
+kernel = "/nonexistent/Image"
+serial_log = "/tmp/ternvale-legacy-serial.log"

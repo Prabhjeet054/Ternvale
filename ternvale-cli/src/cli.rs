@@ -437,6 +437,26 @@ pub enum Command {
         #[command(subcommand)]
         action: LicenseCommand,
     },
+    /// Rewrite on-disk configs, TVM manifests, snapshots, and the license
+    /// store to this build's format versions.
+    Migrate {
+        /// Only print what would change.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Remove helpers, launch agents, caches, and app stubs. VM disks stay
+    /// unless `--delete-vms` is set.
+    Uninstall {
+        /// Also delete `vms/`, snapshots, and templates.
+        #[arg(long)]
+        delete_vms: bool,
+        /// Skip the confirmation line (`yes`).
+        #[arg(long)]
+        yes: bool,
+        /// Only print paths that would be removed.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 /// `ternvale license …`.
