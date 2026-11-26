@@ -29,8 +29,8 @@ struct UpdateBannerView: View {
             Button("update.dismiss", action: onDismiss)
                 .ternvaleA11y(label: "update.dismiss")
         }
-        .padding(10)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.yellow.opacity(0.35))
+        .background(TernvaleTheme.accent.opacity(0.14))
     }
 }

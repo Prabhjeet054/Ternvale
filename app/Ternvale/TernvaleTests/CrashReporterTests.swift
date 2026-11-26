@@ -67,6 +67,29 @@ final class CrashReporterTests: XCTestCase {
         XCTAssertEqual(AppSettings.updateChannel, "stable")
     }
 
+    func testUncleanLaunchOfferIsSkippedWhenCrashReportingIsOff() throws {
+        UserDefaults.standard.removeObject(forKey: AppSettings.crashReportingOptInKey)
+        CrashHeartbeat.endClean()
+        try FileManager.default.createDirectory(
+            at: TernvalePaths.applicationSupport,
+            withIntermediateDirectories: true
+        )
+        try "1\n".write(to: CrashHeartbeat.markerURL, atomically: true, encoding: .utf8)
+        CrashHeartbeat.bootstrap()
+        XCTAssertFalse(
+            CrashHeartbeat.takeLaunchOffer(),
+            "opted-out users must not see the crash preview on every launch"
+        )
+        CrashHeartbeat.endClean()
+    }
+
+    func testSameProcessMarkerIsNotAnUncleanExit() {
+        CrashHeartbeat.endClean()
+        CrashHeartbeat.begin()
+        XCTAssertFalse(CrashHeartbeat.leftoverUncleanExit())
+        CrashHeartbeat.endClean()
+    }
+
     func testPostedBodyMatchesPreview() async throws {
         CaptureProtocol.reset()
         let payload = CrashReportPayload.preview(

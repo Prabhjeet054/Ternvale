@@ -227,6 +227,17 @@ fn run_vm(config_path: &Path, mode: DisplayMode, fps: u32) -> Result<ExitCode> {
         tracing::error!(target: "ternvale::cli", config = %config_path.display(), error = %error, "vm config rejected; not booting");
         return Err(error).with_context(load);
     }
+    if let Some(bundle) = config_path.parent() {
+        if let Err(error) = ternvale_config::require_macos_installed(&config, bundle) {
+            tracing::error!(
+                target: "ternvale::cli",
+                vm = %config.name,
+                error = %error,
+                "macos guest has no installed system; not starting VZ"
+            );
+            return Err(error).with_context(load);
+        }
+    }
     warn_config_problems(&config);
 
     let opened =

@@ -11,8 +11,14 @@ struct CrashReportPreviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("crash.title")
-                .font(.title2)
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.title2)
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                Text("crash.title")
+                    .font(.title2.weight(.semibold))
+            }
             Text("crash.body")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -65,6 +71,7 @@ struct CrashReportPreviewView: View {
                     sending = true
                     onSend()
                 }
+                .buttonStyle(.borderedProminent)
                 .disabled(!optedIn || sending || payload.includedItems.isEmpty)
                 .ternvaleA11y(label: "crash.send", hint: "crash.body")
                 .keyboardShortcut(.defaultAction)

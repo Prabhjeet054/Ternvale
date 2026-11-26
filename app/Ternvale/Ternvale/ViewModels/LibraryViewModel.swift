@@ -105,7 +105,8 @@ final class LibraryViewModel: ObservableObject {
         Task {
             do {
                 let config: VMConfig
-                if request.windowsUnattended {
+                switch request.kind {
+                case .windows:
                     let helper = try processes.helperURL()
                     config = try VMCreator.createWindows(
                         name: request.name,
@@ -114,7 +115,14 @@ final class LibraryViewModel: ObservableObject {
                         productKey: request.productKey.isEmpty ? nil : request.productKey,
                         helper: helper
                     )
-                } else {
+                case .macos:
+                    let helper = try processes.helperURL()
+                    config = try VMCreator.createMacos(
+                        name: request.name,
+                        ipsw: request.ipsw.isEmpty ? nil : request.ipsw,
+                        helper: helper
+                    )
+                case .linux:
                     config = try VMCreator.create(name: request.name, kernelPath: request.kernelPath)
                 }
                 refreshLibrary()
@@ -239,6 +247,14 @@ final class LibraryViewModel: ObservableObject {
 
     func startSelected() {
         guard let vm = selection else { return }
+        if vm.profile == "macos", VMConfigParser.macosNeedsInstall(configURL: vm.configURL) {
+            phase = .stopped
+            crashSummary = nil
+            statusMessage =
+                "macOS is not installed on this VM. New VM → macOS and an IPSW from Apple, or: ternvale create --macos --name \(vm.name) --ipsw /path/to.ipsw"
+            log.error("refusing macos start; no installed system \(vm.name, privacy: .public)")
+            return
+        }
         isBusy = true
         statusMessage = nil
         crashSummary = nil
@@ -379,6 +395,12 @@ final class LibraryViewModel: ObservableObject {
         log.error(
             "helper for \(term.vmName, privacy: .public) died unexpectedly: \(reason, privacy: .public)"
         )
+        if phase == .starting {
+            phase = .stopped
+            crashSummary = reason
+            statusMessage = lastHelperLine(term.stderr) ?? reason
+            return
+        }
         let supervisor = supervisors[term.vmName] ?? VmmSupervisor()
         let now = Date().timeIntervalSince(supervisorStart)
         let decision = supervisor.noteCrash(now: now)
@@ -439,6 +461,10 @@ final class LibraryViewModel: ObservableObject {
     }
 
     func presentCrashOffer(vmName: String, reason: String?) {
+        if !AppSettings.crashReportingOptIn {
+            log.info("crash preview skipped; reporting off \(vmName, privacy: .public)")
+            return
+        }
         let files = CrashBundleReader.previewFiles(vmName: vmName)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
         crashOffer = CrashReportPayload.preview(
@@ -498,5 +524,13 @@ final class LibraryViewModel: ObservableObject {
 
     private struct TimeoutError: LocalizedError {
         var errorDescription: String? { "Timed out waiting for the VM" }
+    }
+
+    private func lastHelperLine(_ stderr: String) -> String? {
+        let lines = stderr
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        return lines.last.map { String($0) }
     }
 }

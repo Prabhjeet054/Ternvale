@@ -11,20 +11,18 @@ struct ContentView: View {
             VMListView(
                 vms: library.vms,
                 selection: $library.selection,
-                liveState: library.liveState,
+                phase: library.phase,
                 onRefresh: library.refreshLibrary,
                 onCreate: { library.showCreateVM = true }
             )
-            .navigationSplitViewColumnWidth(min: 220, ideal: 260)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 268)
         } detail: {
             VStack(spacing: 0) {
                 if let banner = updates.banner {
                     UpdateBannerView(banner: banner, onDismiss: updates.dismiss)
-                    Divider()
                 }
                 VMControlBar(
                     vm: library.selection,
-                    state: library.liveState,
                     phase: library.phase,
                     crashSummary: library.crashSummary,
                     isRunning: library.selectedIsRunning,
@@ -39,7 +37,6 @@ struct ContentView: View {
                     onSendFeedback: library.sendFeedback,
                     onSettings: { library.showVMSettings = true }
                 )
-                Divider()
                 VMDisplayPanel(
                     controller: library.display,
                     seamless: library.seamless,
@@ -50,6 +47,7 @@ struct ContentView: View {
                 Divider()
                 LogPanelView(text: logTailer.text, path: logTailer.path)
             }
+            .background(Color(nsColor: .windowBackgroundColor))
         }
         .sheet(isPresented: $library.showVMSettings) {
             if let vm = library.selection {

@@ -61,7 +61,13 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
         .saturating_mul(1024)
         .max(info.min_ram_bytes);
     let disk_bytes = disk::parse_size(&args.disk_size)?;
-    let need = doctor::macos_create_need(disk_bytes, info.restore_bytes());
+    let skip_install = std::env::var_os("TERNVALE_SKIP_MACOS_INSTALL").is_some();
+    let restore_need = if skip_install && args.ipsw.is_none() {
+        0
+    } else {
+        info.restore_bytes()
+    };
+    let need = doctor::macos_create_need(disk_bytes, restore_need);
     let free = free_bytes_for_create(&dest);
     if let Err(message) = doctor::require_macos_create_space(free, need) {
         bail!("{message}");
@@ -70,10 +76,15 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
     fs::create_dir_all(dest.join("disks")).context("create VM disks directory")?;
     let disk_path = dest.join("disks/system.img");
     disk::create_disk(&disk_path, disk_bytes)?;
-
     let ipsw_path = if let Some(path) = args.ipsw.as_ref() {
         path.canonicalize()
             .with_context(|| format!("IPSW {}", path.display()))?
+    } else if skip_install {
+        tracing::info!(
+            target: "ternvale::cli",
+            "TERNVALE_SKIP_MACOS_INSTALL: not downloading an IPSW"
+        );
+        PathBuf::new()
     } else {
         let cache = paths::ipsw_cache_dir()?;
         fs::create_dir_all(&cache).context("create IPSW cache")?;
@@ -108,7 +119,8 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
 
     let identity = backend::persist_platform(&dest, &info).map_err(anyhow::Error::msg)?;
     let aux = dest.join(AUX_NAME);
-    if std::env::var_os("TERNVALE_SKIP_MACOS_INSTALL").is_none() {
+    let pending = dest.join(ternvale_config::INSTALL_PENDING);
+    if !skip_install {
         let last = Arc::new(AtomicU32::new(0));
         backend::install_macos(
             &ipsw_path,
@@ -122,8 +134,17 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
             },
         )
         .map_err(anyhow::Error::msg)?;
+        if pending.is_file() {
+            fs::remove_file(&pending).ok();
+        }
     } else {
-        tracing::info!(target: "ternvale::cli", "TERNVALE_SKIP_MACOS_INSTALL set; not running VZMacOSInstaller");
+        fs::write(&pending, b"skipped VZMacOSInstaller\n")
+            .with_context(|| format!("write {}", pending.display()))?;
+        tracing::info!(
+            target: "ternvale::cli",
+            path = %pending.display(),
+            "TERNVALE_SKIP_MACOS_INSTALL: wrote install-pending; Start will refuse until an IPSW install"
+        );
     }
 
     let ram_mib = ram_bytes / 1024 / 1024;
@@ -147,7 +168,11 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
     println!("created {}", args.name);
     println!("  config: {}", config_path.display());
     println!("  disk: {}", disk_path.display());
-    println!("  ipsw: {}", ipsw_path.display());
+    if ipsw_path.as_os_str().is_empty() {
+        println!("  ipsw: (skipped; pass --ipsw or omit TERNVALE_SKIP_MACOS_INSTALL to install)");
+    } else {
+        println!("  ipsw: {}", ipsw_path.display());
+    }
     println!("  platform: {}", dest.join(IDENTITY_NAME).display());
     println!("  hardware_model: {}", identity.hardware_hex());
     println!("  machine_identifier: {}", identity.identifier_hex());
@@ -158,7 +183,7 @@ pub fn create_macos(args: CreateMacos) -> Result<ExitCode> {
 
 fn macos_config(name: &str, dest: &Path, disk: &Path, cpus: u32, ram_mib: u64) -> Result<VmConfig> {
     VmConfig::parse(&format!(
-        "name = {name}\nprofile = \"macos\"\nbackend = \"vz\"\ncpus = {cpus}\nram_mib = {ram_mib}\nserial_log = {serial}\n\n[[disks]]\npath = {disk}\nread_only = false\n\n[[nics]]\nbackend = \"user\"\n\n[vsock]\nagent = true\n\n[tpm]\nenabled = false\n",
+        "format_version = 1\nname = {name}\nprofile = \"macos\"\nbackend = \"vz\"\ncpus = {cpus}\nram_mib = {ram_mib}\nserial_log = {serial}\n\n[[disks]]\npath = {disk}\nread_only = false\n\n[[nics]]\nbackend = \"user\"\n\n[vsock]\nagent = true\n\n[tpm]\nenabled = false\n",
         name = toml_string(name),
         serial = toml_string(&dest.join("serial.log").display().to_string()),
         disk = toml_string(&disk.display().to_string()),

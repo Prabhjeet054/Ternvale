@@ -39,8 +39,7 @@ struct PreferencesView: View {
             }
         }
         .formStyle(.grouped)
-        .padding()
-        .frame(minWidth: 480, minHeight: 360)
+        .frame(minWidth: 500, minHeight: 380)
         .onChange(of: autoInstall) { _, _ in
             SparkleUpdater.syncDefaults()
             onConsentChanged()

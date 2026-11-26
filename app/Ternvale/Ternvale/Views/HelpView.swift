@@ -5,7 +5,7 @@ struct HelpView: View {
         TabView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("help.title").font(.title)
+                    Text("help.title").font(.largeTitle.weight(.semibold))
                     Text("help.body1")
                     Text("help.body2")
                     Text("help.body3")

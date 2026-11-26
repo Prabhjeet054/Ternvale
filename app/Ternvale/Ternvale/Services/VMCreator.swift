@@ -112,6 +112,35 @@ enum VMCreator {
         return try VMConfigParser.parse(url: configURL)
     }
 
+    /// `ternvale create --macos` (optional user IPSW; omitted fetches Apple's latest).
+    static func createMacos(name: String, ipsw: String?, helper: URL) throws -> VMConfig {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isValidName(trimmed) else { throw CreateError.invalidName }
+        let process = Process()
+        process.executableURL = helper
+        var args = ["create", "--macos", "--name", trimmed]
+        if let ipsw = ipsw?.trimmingCharacters(in: .whitespacesAndNewlines), !ipsw.isEmpty {
+            args += ["--ipsw", ipsw]
+        }
+        process.arguments = args
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        try process.run()
+        process.waitUntilExit()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        if process.terminationStatus != 0 {
+            log.error("ternvale create --macos failed status=\(process.terminationStatus) \(text, privacy: .public)")
+            throw CreateError.io(text.isEmpty ? "ternvale create --macos failed" : lastLines(text))
+        }
+        log.info("created macos vm \(trimmed, privacy: .public)")
+        let configURL = TernvalePaths.vmLibraryRoot
+            .appendingPathComponent(trimmed, isDirectory: true)
+            .appendingPathComponent("config.toml")
+        return try VMConfigParser.parse(url: configURL)
+    }
+
     private static func lastLines(_ text: String) -> String {
         let lines = text.split(separator: "\n")
         return lines.suffix(12).joined(separator: "\n")

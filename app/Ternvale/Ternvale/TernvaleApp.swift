@@ -5,6 +5,16 @@ final class TernvaleAppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         CrashHeartbeat.endClean()
     }
+
+    /// Closing the last window is a normal quit (clears `session.alive`).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        CrashHeartbeat.endClean()
+        return .terminateNow
+    }
 }
 
 @main
@@ -19,9 +29,10 @@ struct TernvaleApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .frame(minWidth: 800, minHeight: 520)
+                .frame(minWidth: 960, minHeight: 600)
                 .ternvaleChrome()
         }
+        .defaultSize(width: 1120, height: 740)
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {

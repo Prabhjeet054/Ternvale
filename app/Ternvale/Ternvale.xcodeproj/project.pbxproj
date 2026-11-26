@@ -72,6 +72,7 @@
 		B1000000000000000000003F /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000003F /* HelpView.swift */; };
 		B10000000000000000000040 /* UninstallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000040 /* UninstallView.swift */; };
 		B10000000000000000000041 /* A11y.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000041 /* A11y.swift */; };
+		B10000000000000000000044 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000044 /* Theme.swift */; };
 		B10000000000000000000042 /* DoctorRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000042 /* DoctorRunner.swift */; };
 		B10000000000000000000043 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000043 /* LocalizationTests.swift */; };
 /* End PBXBuildFile section */
@@ -142,6 +143,7 @@
 		B2000000000000000000003F /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		B20000000000000000000040 /* UninstallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallView.swift; sourceTree = "<group>"; };
 		B20000000000000000000041 /* A11y.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = A11y.swift; sourceTree = "<group>"; };
+		B20000000000000000000044 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		B20000000000000000000042 /* DoctorRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorRunner.swift; sourceTree = "<group>"; };
 		B20000000000000000000043 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
 		B30000000000000000000001 /* Ternvale.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ternvale.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -232,6 +234,7 @@
 				B2000000000000000000003F /* HelpView.swift */,
 				B20000000000000000000040 /* UninstallView.swift */,
 				B20000000000000000000041 /* A11y.swift */,
+				B20000000000000000000044 /* Theme.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -523,6 +526,7 @@
 				B1000000000000000000003F /* HelpView.swift in Sources */,
 				B10000000000000000000040 /* UninstallView.swift in Sources */,
 				B10000000000000000000041 /* A11y.swift in Sources */,
+				B10000000000000000000044 /* Theme.swift in Sources */,
 				B10000000000000000000042 /* DoctorRunner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

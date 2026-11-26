@@ -12,13 +12,26 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
+                ForEach(0..<4, id: \.self) { index in
+                    Capsule()
+                        .fill(index <= step ? TernvaleTheme.accent : Color.secondary.opacity(0.25))
+                        .frame(height: 4)
+                }
+            }
+            .accessibilityHidden(true)
             Group {
                 switch step {
                 case 0:
+                    Image(systemName: "desktopcomputer")
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(TernvaleTheme.accent)
+                        .accessibilityHidden(true)
                     Text("onboard.welcome")
-                        .font(.title)
+                        .font(.largeTitle.weight(.semibold))
                     Text("onboard.welcome.body")
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 case 1:
                     Text("onboard.doctor")
                         .font(.title2)
@@ -63,6 +76,7 @@ struct OnboardingView: View {
                     Button("onboard.next") {
                         advance()
                     }
+                    .buttonStyle(.borderedProminent)
                     .ternvaleA11y(label: "onboard.next")
                     .keyboardShortcut(.defaultAction)
                 } else {
@@ -70,13 +84,14 @@ struct OnboardingView: View {
                         onCreateFirstVM()
                         finish()
                     }
+                    .buttonStyle(.borderedProminent)
                     .ternvaleA11y(label: "create.create", hint: "vm.new.hint")
                     .keyboardShortcut(.defaultAction)
                 }
             }
         }
-        .padding(24)
-        .frame(minWidth: 600, minHeight: 480)
+        .padding(28)
+        .frame(minWidth: 620, minHeight: 500)
         .ternvaleChrome()
         .onAppear {
             if step == 1 { runDoctor() }

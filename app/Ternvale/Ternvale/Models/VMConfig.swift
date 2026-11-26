@@ -35,6 +35,13 @@ struct VMConfig: Identifiable, Equatable, Hashable {
     let nics: [NicConfig]
     /// `[reliability] on_vmm_crash` (`restart` default, or `stop`).
     let onVmmCrash: String
+    /// `"linux"` (default), `"windows"`, or `"macos"`.
+    let profile: String
+
+    var cpuRamLabel: String {
+        let format = String(localized: String.LocalizationValue("vm.cpuRam"))
+        return String(format: format, locale: .current, Int64(cpus), Int64(ramMiB))
+    }
 }
 
 enum VMConfigParser {
@@ -52,7 +59,8 @@ enum VMConfigParser {
             serialLogPath: serial,
             configURL: url,
             nics: parseNics(in: text),
-            onVmmCrash: parseOnVmmCrash(in: text)
+            onVmmCrash: parseOnVmmCrash(in: text),
+            profile: optionalString(in: text, key: "profile") ?? "linux"
         )
     }
 
@@ -253,6 +261,21 @@ enum VMConfigParser {
     /// `[audio] input` (default false).
     static func parseAudioInput(in text: String) -> Bool {
         sectionBool(in: text, table: "audio", key: "input") ?? false
+    }
+
+    /// True when this library bundle cannot boot macOS (skipped IPSW or empty disk).
+    static func macosNeedsInstall(configURL: URL) -> Bool {
+        let bundle = configURL.deletingLastPathComponent()
+        if FileManager.default.fileExists(atPath: bundle.appendingPathComponent("macos-install-pending").path) {
+            return true
+        }
+        let disk = bundle.appendingPathComponent("disks/system.img")
+        guard let handle = try? FileHandle(forReadingFrom: disk) else { return true }
+        defer { try? handle.close() }
+        let data = handle.readData(ofLength: 1024)
+        if data.count < 1024 { return true }
+        let gpt = data.subdata(in: 512..<520)
+        return gpt != Data("EFI PART".utf8)
     }
 
     /// `[reliability] on_vmm_crash` (default `restart`).

@@ -12,7 +12,7 @@ struct A11yChrome: ViewModifier {
                     tx.animation = nil
                 }
             }
-            .tint(contrast == .increased ? Color.primary : Color.accentColor)
+            .tint(contrast == .increased ? Color.primary : TernvaleTheme.accent)
     }
 }
 

@@ -134,6 +134,15 @@ pub enum ConfigError {
         profile: crate::Profile,
     },
 
+    /// macOS guest disk has no installed OS (empty image or skipped IPSW install).
+    #[error(
+        "macOS guest {name:?} has no installed system. Download a restore image from Apple and run: ternvale create --macos --name {name} --ipsw /path/to.ipsw (Ternvale does not ship IPSW files)"
+    )]
+    MacosNotInstalled {
+        /// VM name.
+        name: String,
+    },
+
     /// `rosetta = true` together with a non-Rosetta `x86_emulation`.
     #[error(
         "rosetta = true conflicts with x86_emulation = \"{got}\" (use \"auto\" or \"rosetta\", or drop rosetta)"
