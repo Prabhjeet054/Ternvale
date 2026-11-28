@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ternvale</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --accent: #1e9488;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #111417;
+        color: #e8eceb;
+      }
+      main {
+        max-width: 40rem;
+        margin: 4rem auto;
+        padding: 0 1.25rem;
+      }
+      h1 {
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      a {
+        color: var(--accent);
+      }
+      .card {
+        margin-top: 1.5rem;
+        padding: 1rem 1.1rem;
+        border: 1px solid #2a3231;
+        border-radius: 12px;
+        background: #181c1e;
+      }
+      code {
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ternvale</h1>
+      <p>
+        Native Apple Silicon VMM. The Mac disk image is <strong>not</strong> a
+        GitHub Release asset.
+      </p>
+      <div class="card">
+        <p>
+          Public site:
+          <a href="https://prabhjeet054.github.io/Ternvale/"
+            >prabhjeet054.github.io/Ternvale</a
+          >
+        </p>
+        <p>
+          Git LFS endpoint:
+          <code>https://github.com/Prabhjeet054/Ternvale.git/info/lfs</code>
+        </p>
+        <p>
+          If a disk image is published, Git LFS stores the object and GitHub
+          Pages can serve it from this host. Until then, build locally:
+        </p>
+        <p><code>./scripts/release.sh --skip-notarize</code></p>
+        <p>Output: <code>dist/Ternvale.dmg</code> (gitignored).</p>
+      </div>
+    </main>
+  </body>
+</html>

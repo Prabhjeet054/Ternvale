@@ -56,7 +56,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ternvale-${{ github.ref_name }}
-          path: dist
+          path: |
+            dist
+            !dist/**/*.dmg
           if-no-files-found: error
           retention-days: 30
       - name: GitHub Release
@@ -70,6 +72,9 @@ jobs:
             gh release create "${GITHUB_REF_NAME}" "${zip}" --title "${GITHUB_REF_NAME}" --generate-notes
           else
             echo "no dist/Ternvale.zip; skip gh release"
+          fi
+          if [[ -f dist/Ternvale.dmg ]]; then
+            echo "Ternvale.dmg is local/LFS-only; not attached to GitHub Releases"
           fi
       - name: Collect logs on failure
         if: failure()

@@ -5,6 +5,10 @@ target/
 # scripts/release.sh / make rc-zip output: signed .app, zip, dSYMs, Xcode
 # DerivedData (object files, module cache, Sparkle SPM checkout). Never push.
 /dist/
+# Disk images stay off GitHub git and GitHub Releases. If you must publish one,
+# `git add -f` so Git LFS stores the object (see .gitattributes) and GitHub Pages
+# can serve it at https://prabhjeet054.github.io/Ternvale/ — do not `gh release`.
+*.dmg
 # Operator signing seeds and issued TVLK files (never commit).
 /secrets/
 

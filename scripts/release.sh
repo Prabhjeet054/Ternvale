@@ -185,9 +185,28 @@ else
 fi
 
 zip="${out}/Ternvale.zip"
-rm -f "$zip"
-log "zip ${zip}"
-ditto -c -k --keepParent "$app" "$zip"
+dmg="${out}/Ternvale.dmg"
+pack_user_archives() {
+    # Native .app for download. Not Electron: Hypervisor.framework cannot run in Chromium.
+    rm -f "$zip" "$dmg"
+    log "zip ${zip}"
+    ditto -c -k --keepParent "$app" "$zip"
+    local stage="${out}/dmg-stage"
+    rm -rf "$stage"
+    mkdir -p "$stage"
+    ditto "$app" "$stage/Ternvale.app"
+    ln -s /Applications "$stage/Applications"
+    log "dmg ${dmg}"
+    hdiutil create \
+        -volname Ternvale \
+        -srcfolder "$stage" \
+        -ov \
+        -format UDZO \
+        -imagekey zlib-level=9 \
+        "$dmg" >/dev/null
+    rm -rf "$stage"
+}
+pack_user_archives
 
 verify_flags=(release-verify --app "$app")
 if [[ "$skip_notarize" -eq 0 ]]; then
@@ -200,7 +219,7 @@ if [[ "$skip_notarize" -eq 0 ]]; then
     log "stapler staple"
     xcrun stapler staple "$app"
     xcrun stapler validate "$app"
-    ditto -c -k --keepParent "$app" "$zip"
+    pack_user_archives
     log "re-check entitlements after staple"
     codesign --display --entitlements :- "$embedded" 2>/dev/null \
         | tee "${out}/helper-entitlements-stapled.xml" >&2
@@ -209,7 +228,7 @@ if [[ "$skip_notarize" -eq 0 ]]; then
     log "notarized app: $app"
     verify_flags+=(--expect-gatekeeper)
 else
-    log "notarize+staple skipped; signed app: $app zip: $zip"
+    log "notarize+staple skipped; signed app: $app zip: $zip dmg: $dmg (dmg is gitignored; not a GitHub Release asset)"
 fi
 
 log "ternvale release-verify"
